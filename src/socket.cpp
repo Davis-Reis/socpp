@@ -43,7 +43,7 @@ void Socket::close() noexcept {
     }
 }
 
-void Socket::read_exact(void* buf, std::size_t size) {
+bool Socket::read_exact(void* buf, std::size_t size) {
     // void* arithmetic causes a compile error so cast to uint_8
     auto* p = static_cast<std::uint8_t*>(buf);
     std::size_t bytes_read = 0;
@@ -59,7 +59,11 @@ void Socket::read_exact(void* buf, std::size_t size) {
 
         // Closed connection
         else if(n == 0) {
-            throw ConnectionError("Connection closed by peer");
+            // Check for connection loss type
+            // clean disconnect
+            if (bytes_read == 0) return false;
+            // dirty disconnect
+            throw ConnectionError("Connection closed mid-read");
         }
 
         // Error
@@ -69,6 +73,7 @@ void Socket::read_exact(void* buf, std::size_t size) {
             throw SocketError("recv failed: errno = " + std::string(std::strerror(errno)));
         }
     }
+    return true;
 }
 
 void Socket::write_all(const void* buf, std::size_t size) {
@@ -76,7 +81,7 @@ void Socket::write_all(const void* buf, std::size_t size) {
     std::size_t bytes_sent = 0;
     int flags = 0;
 
-    flags = flags || MSG_NOSIGNAL;
+    flags = MSG_NOSIGNAL;
 
     while(bytes_sent < size) {
         // pointer arithmaetic is same as read_exact

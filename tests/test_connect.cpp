@@ -13,7 +13,8 @@ int main() {
             auto client = listener.accept(); // Blocks! waits for message
 
             char buf[6] = {};
-            client.read_exact(buf, 5);
+            bool ok = client.read_exact(buf, 5);
+            assert(ok);
             assert(strcmp(buf, "hello") == 0);
 
             client.write_all(buf, 5);
@@ -27,7 +28,8 @@ int main() {
 
     // Client now wrote, check if its inside
     char buf[6] = {};
-    sock.read_exact(buf, 5);
+    bool ok = sock.read_exact(buf, 5);
+    assert(ok);
     assert(strcmp(buf, "hello") == 0);
 
     server.join();

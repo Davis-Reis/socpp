@@ -44,7 +44,7 @@ public:
     void close() noexcept;
 
     // Reads size amount of bytes and stores them in buf
-    void read_exact(void* buf, std::size_t size);
+    [[nodiscard]] bool read_exact(void* buf, std::size_t size);
 
     // Writes bytes from buf to socket datastream
     void write_all(const void* buf, std::size_t size);
