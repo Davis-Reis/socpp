@@ -43,6 +43,14 @@ void Socket::close() noexcept {
     }
 }
 
+std::uint16_t Socket::local_port() {
+    sockaddr addr{};
+    socklen_t len = sizeof(addr);
+    if (::getsockname(fd_, reinterpret_cast<sockaddr*>(&addr), &len) > 0)
+        throw SocketError("getsockname failed: errno = " + std::string(std::errno(errno)));
+    return ntohs(addr.sin_port);
+}
+
 bool Socket::read_exact(void* buf, std::size_t size) {
     // void* arithmetic causes a compile error so cast to uint_8
     auto* p = static_cast<std::uint8_t*>(buf);

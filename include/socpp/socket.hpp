@@ -43,7 +43,11 @@ public:
     // Close current socket
     void close() noexcept;
 
+    // Returns the port this socket is listening to
+    std::uint16_t local_port();
+
     // Reads size amount of bytes and stores them in buf
+    // returns false if and only if EOF occurs before any bytes are read
     [[nodiscard]] bool read_exact(void* buf, std::size_t size);
 
     // Writes bytes from buf to socket datastream
