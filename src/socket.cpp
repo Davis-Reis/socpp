@@ -44,7 +44,7 @@ void Socket::close() noexcept {
 }
 
 std::uint16_t Socket::local_port() {
-    sockaddr addr{};
+    sockaddr_in addr{};
     socklen_t len = sizeof(addr);
     if (::getsockname(fd_, reinterpret_cast<sockaddr*>(&addr), &len) > 0)
         throw SocketError("getsockname failed: errno = " + std::string(std::errno(errno)));
