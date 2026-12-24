@@ -47,7 +47,7 @@ std::uint16_t Socket::local_port() {
     sockaddr_in addr{};
     socklen_t len = sizeof(addr);
     if (::getsockname(fd_, reinterpret_cast<sockaddr*>(&addr), &len) > 0)
-        throw SocketError("getsockname failed: errno = " + std::string(std::strerrno(errno)));
+        throw SocketError("getsockname failed: errno = " + std::string(std::strerror(errno)));
     return ntohs(addr.sin_port);
 }
 
